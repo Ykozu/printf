@@ -123,17 +123,17 @@ cc -Wall -Wextra -Werror ft_printf.c ft_put*.c
 - **`INT_MIN` は `long long` で扱う。** `-2147483648` をプラスにすると `int` に入りきらないので、先に `long long` にコピーしてからプラスにします。
 - **`%p` は `unsigned long` で扱う。** 64bit 環境ではアドレスが8バイトあり、`unsigned int`（4バイト）には入りきらないからです。
 
-### 未定義動作
+### 規格で動作が決まっていない場合
 
-次の場合は C の規格では未定義動作です。「落ちないこと、`format` の外を読まないこと」を優先し、そのうえでできるだけ glibc の `printf` に合わせました。
+次の場合は、C の規格では出力が決まっていません（`%p` に `NULL` は処理系定義、それ以外は未定義動作）。「落ちないこと、`format` の外を読まないこと」を優先し、そのうえで Linux の glibc の `printf` に合わせました。
 
-| 場合 | 動作 |
-| --- | --- |
-| `%s` に `NULL` | `(null)` を出力 |
-| `%p` に `NULL` | `(nil)` を出力 |
-| `format` が `%` で終わる（例: `"abc%"`） | -1 を返して終了。ただし出力をためていないので、それまでに出した `abc` は取り消せない |
-| 知らない変換（例: `%k`） | `%k` をそのまま出力 |
-| 変換と引数の型が合わない | 呼ぶ側の責任なので対応しない |
+| 場合 | 規格 | 動作 |
+| --- | --- | --- |
+| `%s` に `NULL` | 未定義動作 | `(null)` を出力 |
+| `%p` に `NULL` | 処理系定義 | `(nil)` を出力 |
+| `format` が `%` で終わる（例: `"abc%"`） | 未定義動作 | -1 を返して終了。ただし出力をためていないので、それまでに出した `abc` は取り消せない |
+| 知らない変換（例: `%k`） | 未定義動作 | `%k` をそのまま出力 |
+| 変換と引数の型が合わない | 未定義動作 | 呼ぶ側の責任なので対応しない |
 
 ## Resources
 
@@ -142,8 +142,7 @@ cc -Wall -Wextra -Werror ft_printf.c ft_put*.c
   - [stdarg(3) 日本語版 man](https://manpages.debian.org/unstable/manpages-ja-dev/stdarg.3.ja.html)
 - C11 規格の最終草案 N1570: 6.3.1.1（整数拡張）、6.5.2.2（既定の実引数拡張）、7.16（`stdarg.h`）
   - [N1570（open-std.org、PDF）](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
-- C言語 可変長引数関数について(https://wa3.i-3-i.info/word111012.html)
-- C言語 可変長引数関数について(https://qiita.com/subaruf/items/657c67a1809515589a7c)
+- [C言語 可変長引数関数について【初心者向け】（Qiita）](https://qiita.com/keitean/items/fd2be6710efe681cc516)
 
 #### 既定の実引数拡張（`%c` を `int` で取り出す理由）
 
